@@ -33,8 +33,9 @@ def download_model_files():
     model_dir = base_dir / "models" / "fast_lcf_atepc_steamgame_cdw_apcacc_83.5_apcf1_61.01_atef1_98.82"
     
     # File yang perlu di-download (hanya state_dict yang besar)
+    # Default Google Drive ID jika tidak ada di environment variable
     files_to_download = {
-        'fast_lcf_atepc.state_dict': os.getenv('MODEL_STATE_DICT_ID', ''),
+        'fast_lcf_atepc.state_dict': os.getenv('MODEL_STATE_DICT_ID', '18tcoEBjfaRA8sZIEWCYicoCnUsW5Tzfc'),
     }
     
     for filename, file_id in files_to_download.items():

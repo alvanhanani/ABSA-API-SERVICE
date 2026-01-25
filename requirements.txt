@@ -21,6 +21,10 @@ gdown>=5.1.0                  # Google Drive file downloader
 # Data Processing
 pandas>=1.0                   # Data manipulation
 
+# Machine Learning Dependencies
+protobuf>=3.20.0              # Required by transformers & pyabsa
+sentencepiece>=0.1.99         # Required for tokenization
+
 # Machine Learning (LARGE PACKAGES - ~2GB total)
 torch>=2.0.0                  # PyTorch deep learning framework (~800MB)
 transformers>=4.30.0          # Hugging Face transformers (~500MB)
