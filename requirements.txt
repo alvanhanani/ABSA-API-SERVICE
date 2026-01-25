@@ -1,11 +1,27 @@
-fastapi>=0.110.0
-uvicorn[standard]>=0.27.0
-gunicorn>=21.2.0
-gdown>=5.1.0
-python-dotenv>=1.0.0
-pydantic>=2.5.0
-pyabsa>=2.0
-pandas>=1.0
-torch>=2.0.0
-transformers>=4.30.0
-python-multipart>=0.0.6
+# ============================================
+# ABSA API Service - Python Dependencies
+# ============================================
+
+# Core API Framework
+fastapi>=0.110.0              # Web framework untuk REST API
+uvicorn[standard]>=0.27.0     # ASGI server (development)
+gunicorn>=21.2.0              # WSGI server (production)
+
+# HTTP Client
+httpx>=0.24.0                 # Async HTTP client (REQUIRED)
+
+# Configuration & Environment
+python-dotenv>=1.0.0          # Environment variables management
+pydantic>=2.5.0               # Data validation
+
+# File Upload & Processing
+python-multipart>=0.0.6       # Multipart form data support
+gdown>=5.1.0                  # Google Drive file downloader
+
+# Data Processing
+pandas>=1.0                   # Data manipulation
+
+# Machine Learning (LARGE PACKAGES - ~2GB total)
+torch>=2.0.0                  # PyTorch deep learning framework (~800MB)
+transformers>=4.30.0          # Hugging Face transformers (~500MB)
+pyabsa>=2.0                   # Aspect-Based Sentiment Analysis (~200MB)

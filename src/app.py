@@ -77,29 +77,83 @@ async def startup_event():
     Load model saat aplikasi startup
     """
     global model
+    print("=" * 60)
+    print("ABSA API Service - Starting Up")
+    print("=" * 60)
+    
     try:
         # Cari checkpoint di folder models/
         models_dir = Path(__file__).parent.parent / "models"
         
-        # Cek apakah ada checkpoint
-        if models_dir.exists():
-            # Cari folder checkpoint (fast_lcf_atepc_*)
-            checkpoints = [d for d in models_dir.iterdir() if d.is_dir() and d.name.startswith("fast_lcf_atepc")]
-            if checkpoints:
-                # Gunakan checkpoint pertama yang ditemukan
-                checkpoint_path = str(checkpoints[0])
-                print(f"Found checkpoint: {checkpoint_path}")
-                print(f"Checkpoint name: {checkpoints[0].name}")
+        print(f"\n[1/3] Checking model directory...")
+        if not models_dir.exists():
+            print(f"✗ Error: models/ folder not found at {models_dir}")
+            raise FileNotFoundError(
+                f"Model directory not found: {models_dir}\n"
+                "Please create the directory and download model files."
+            )
+        
+        # Cari folder checkpoint (fast_lcf_atepc_*)
+        checkpoints = [d for d in models_dir.iterdir() if d.is_dir() and d.name.startswith("fast_lcf_atepc")]
+        
+        if not checkpoints:
+            print(f"✗ Error: No checkpoint found in {models_dir}")
+            raise FileNotFoundError(
+                "No checkpoint folder found in models/ directory.\n"
+                "Expected folder name: fast_lcf_atepc_*\n"
+                "Please download model files first."
+            )
+        
+        checkpoint_path = str(checkpoints[0])
+        print(f"✓ Found checkpoint: {checkpoints[0].name}")
+        
+        # Cek file-file penting
+        print(f"\n[2/3] Verifying model files...")
+        checkpoint_dir = Path(checkpoint_path)
+        required_files = [
+            "fast_lcf_atepc.config",
+            "fast_lcf_atepc.tokenizer",
+        ]
+        
+        missing_files = []
+        for file in required_files:
+            file_path = checkpoint_dir / file
+            if file_path.exists():
+                print(f"  ✓ {file}")
             else:
-                raise FileNotFoundError("No checkpoint found in models/ folder")
-        else:
-            raise FileNotFoundError("models/ folder not found")
-            
+                print(f"  ✗ {file} - MISSING")
+                missing_files.append(file)
+        
+        if missing_files:
+            raise FileNotFoundError(
+                f"Missing required model files: {', '.join(missing_files)}\n"
+                "Please ensure all model files are downloaded."
+            )
+        
+        # Load model
+        print(f"\n[3/3] Loading model...")
         model = get_model_instance(checkpoint_path)
-        print("✓ Model loaded and ready!")
+        
+        if model and model.model:
+            print("✓ Model loaded successfully!")
+            print("=" * 60)
+            print("✓ ABSA API Service Ready!")
+            print("=" * 60)
+        else:
+            raise Exception("Model instance created but model.model is None")
+            
     except Exception as e:
-        print(f"✗ Warning: Could not load model: {e}")
-        print("API will start but prediction endpoints will not work until model is loaded.")
+        print("\n" + "=" * 60)
+        print("✗ STARTUP FAILED")
+        print("=" * 60)
+        print(f"Error: {e}")
+        print("\nAPI will NOT work properly without model loaded.")
+        print("\nTo fix:")
+        print("1. Ensure models/ directory exists")
+        print("2. Download model files: bash download-model.sh")
+        print("3. Restart the application")
+        print("=" * 60)
+        raise
 
 @app.get("/")
 async def root():
